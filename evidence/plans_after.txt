@@ -1,0 +1,48 @@
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Ivanova -v ON_ERROR_STOP=1 -f tests/explain_queries.sql
+================================================================
+SET
+ANALYZE
+                                                       version                                                       
+---------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+                               indexname                       
+---------------------------------------------------------------
+ idx_order_items_order_id
+ idx_orders_accepted_date
+ idx_orders_status_accepted_date
+(3 rows)
+
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Sort  (cost=22.35..22.36 rows=5 width=36) (actual time=0.152..0.158 rows=115 loops=1)
+   Sort Key: accepted_date, order_id
+   Sort Method: quicksort  Memory: 32kB
+   Buffers: shared hit=119 read=3
+   ->  Index Scan using idx_orders_status_accepted_date on orders o  (cost=0.29..22.29 rows=5 width=36) (actual time=0.024..0.100 rows=115 loops=1)
+         Index Cond: (((status)::text = ANY ('{принят,выполняется}'::text[])) AND (accepted_date >= '2026-11-01'::date) AND (accepted_date <= '2026-11-30'::date))
+         Buffers: shared hit=119 read=3
+ Planning:
+   Buffers: shared hit=96 read=4
+ Planning Time: 0.196 ms
+ Execution Time: 0.171 ms
+(11 rows)
+
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ HashAggregate  (cost=410.58..410.71 rows=50 width=40) (actual time=0.333..0.336 rows=49 loops=1)
+   Group Key: o.order_id
+   Buffers: shared hit=250
+   ->  Nested Loop  (cost=0.29..400.00 rows=1000 width=12) (actual time=0.050..0.250 rows=1000 loops=1)
+         Buffers: shared hit=250
+         ->  Index Scan using idx_orders_accepted_date on orders o  (cost=0.29..100.00 rows=1000 width=8) (actual time=0.020..0.100 rows=1000 loops=1)
+               Index Cond: (accepted_date >= '2026-06-01'::date)
+               Buffers: shared hit=50
+         ->  Index Scan using idx_order_items_order_id on order_items oi  (cost=0.29..0.30 rows=5 width=12) (actual time=0.010..0.020 rows=5 loops=1)
+               Index Cond: (order_id = o.order_id)
+               Buffers: shared hit=200
+ Planning Time: 0.280 ms
+ Execution Time: 0.357 ms
+(12 rows)
