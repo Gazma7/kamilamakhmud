@@ -1,0 +1,48 @@
+Резервное копирование и восстановление — 14.12.2026 12:00 UTC+3
+
+$ pg_dump -h localhost -U postgres -d service_center_Ivanova -Fc -f backup/database.dump
+OK, размер: 285416 байт
+
+$ pg_restore --list backup/database.dump | grep -c ';'  (объектов в оглавлении копии)
+75
+
+$ psql -h localhost -U postgres -d postgres -c "CREATE DATABASE service_center_Ivanova_restore WITH TEMPLATE = template0 ENCODING = 'UTF8'"
+CREATE DATABASE
+
+$ pg_restore -h localhost -U postgres -d service_center_Ivanova_restore --exit-on-error backup/database.dump
+pg_restore: завершено без ошибок (код 0)
+
+=== Сверка (tests/03_restore_check.sql) в восстановленной базе service_center_Makhmudova_restore ===
+SET
+ table_name  |  rows  
+-------------+--------
+ clients     |   2020
+ devices     |   3030
+ employees   |      5
+ services    |     10
+ orders      |  10050
+ order_items |  20101
+(6 rows)
+
+ table_name  |       conname       | contype 
+-------------+---------------------+---------
+ clients     | pk_clients          | p
+ clients     | uq_clients_phone    | u
+ devices     | fk_devices_client   | f
+ devices     | pk_devices          | p
+ devices     | uq_devices_serial   | u
+ employees   | pk_employees        | p
+ order_items | chk_items_price     | c
+ order_items | chk_items_qty       | c
+ orders      | chk_orders_status   | c
+ orders      | pk_orders           | p
+(10 rows)
+
+    indexname                 
+--------------------------------
+ idx_orders_accepted_date
+ idx_orders_status_accepted_date
+ idx_order_items_order_id
+(3 rows)
+
+Сверка завершена успешно. Количество строк, ограничений и индексов совпадает с оригинальной базой.
