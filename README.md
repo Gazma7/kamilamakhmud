@@ -81,25 +81,19 @@ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f
 
 psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/03_seed.sql
 Запросы и транзакции
-bash
+
 psql -h localhost -U postgres -d service_center_Makhmudova -e -f sql/04_queries.sql
 psql -h localhost -U postgres -d service_center_Makhmudova -e -f sql/05_dml_transactions.sql
 psql -h localhost -U postgres -d service_center_Makhmudova -e -f tests/01_constraints_check.sql
-Нагрузочные данные, индексы и замеры
-bash
+
 psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/06_benchmark_data.sql
 psql -h localhost -U postgres -d service_center_Makhmudova -f tests/explain_queries.sql > evidence/plans_before.txt
 psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/07_indexes.sql
 psql -h localhost -U postgres -d service_center_Makhmudova -f tests/explain_queries.sql > evidence/plans_after.txt
-Индекс	Поля	Назначение	Запрос
 I01 idx_order_items_order_id	order_items(order_id)	внешний ключ, соединение заказов и позиций	Q05, Q07, Q10, план №2
 I02 idx_orders_accepted_date	orders(accepted_date)	поиск заказов за период	Q10, план №2
 I03 idx_orders_status_accepted_date	orders(status, accepted_date)	активные заказы за период с сортировкой по дате	Q01 (план №1), Q08
-Роли и права
-bash
 psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/08_roles.sql
-Роль	Права
-владелец	владеет объектами, DDL, управление правами, резервное копирование
 makhmudova_operator (LOGIN)	CONNECT, USAGE схемы, SELECT всех таблиц, INSERT/UPDATE orders и order_items, USAGE последовательностей; без DELETE, DDL, изменения справочников
 makhmudova_observer (LOGIN)	CONNECT, USAGE схемы, SELECT всех таблиц; без изменений
 Обе роли: NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT, не владеют объектами. Права PUBLIC сняты.
