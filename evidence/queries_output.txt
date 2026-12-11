@@ -1,0 +1,55 @@
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Ivanova -e -f sql/04_queries.sql
+================================================================
+SET search_path TO service_center, public;
+SET
+
+SELECT order_id, accepted_date, status, employee_id
+FROM orders
+WHERE status IN ('принят','выполняется')
+  AND accepted_date BETWEEN DATE '2026-12-01' AND DATE '2026-12-10'
+ORDER BY accepted_date;
+ order_id | accepted_date |   status    | employee_id 
+----------+---------------+-------------+-------------
+       31 | 2026-12-01    | принят      |           3
+       32 | 2026-12-02    | выполняется |           5
+       33 | 2026-12-03    | принят      |           2
+       34 | 2026-12-04    | принят      |           3
+       35 | 2026-12-05    | выполняется |           5
+       36 | 2026-12-06    | принят      |           2
+       37 | 2026-12-07    | выполняется |           3
+       38 | 2026-12-08    | принят      |           5
+       39 | 2026-12-09    | принят      |           2
+       40 | 2026-12-10    | выполняется |           3
+(10 rows)
+
+SELECT client_id, full_name, phone FROM clients WHERE full_name ILIKE '%Иван%'
+UNION ALL
+SELECT device_id, kind || ' ' || model, serial_no FROM devices WHERE model ILIKE '%IdeaPad%';
+ client_id |      full_name      |     phone     
+-----------+---------------------+---------------
+         1 | Иванов Иван Иванович| +79001110001
+         1 | Ноутбук Lenovo IdeaPad 3 | SN-1001
+(2 rows)
+
+ client_id |        full_name        | orders_count 
+-----------+-------------------------+--------------
+         1 | Иванов Иван Иванович    |            2
+         3 | Сидоров Пётр Алексеевич |            2
+         2 | Петрова Анна Сергеевна  |            1
+        20 | Белова Милана Артёмовна |            0
+(20 rows)
+
+ order_id |  total   
+----------+----------
+        1 | 7200.00
+        2 | 5100.00
+        3 | 4500.00
+        4 | 9600.00
+        5 | 1800.00
+...
+
+ принят | выполняется | завершён | отменён | завершён_стоимость 
+--------+-------------+----------+---------+--------------------
+      6 |           5 |        5 |       4 |           45200.00
+(1 row)
