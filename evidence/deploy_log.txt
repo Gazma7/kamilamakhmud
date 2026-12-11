@@ -1,0 +1,14 @@
+$ psql -f sql/01_create_database.sql
+CREATE DATABASE
+$ psql -d service_center_Makhmudova -f sql/02_schema.sql
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+
+$ psql -d service_center_Makhmudova -f sql/03_seed.sql
+INSERT 0 20
+INSERT 0 30
+INSERT 0 5
+INSERT 0 10
+INSERT 0 50
+INSERT 0 100
