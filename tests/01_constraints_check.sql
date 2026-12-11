@@ -1,7 +1,12 @@
 SET search_path TO service_center, public;
 
-INSERT INTO devices (client_id, kind, model, serial_no) VALUES (9999, 'Тест', 'Тест', 'SN-9999');
+INSERT INTO devices (client_id, kind, model, serial_no) 
+VALUES (9999, 'Ноутбук', 'Тестовый', 'SN-ERR-01');
 
-UPDATE services SET price = -100 WHERE service_id = 1;
+UPDATE services SET price = -500.00 WHERE service_id = 1;
 
-INSERT INTO clients (full_name, phone) VALUES ('Тест', '+79001110001');
+UPDATE orders SET status = 'в процессе' WHERE order_id = 1;
+
+UPDATE orders SET status = 'завершён', completed_date = NULL WHERE order_id = 1;
+
+DELETE FROM services WHERE service_id = 1;
