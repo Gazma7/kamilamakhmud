@@ -1,0 +1,41 @@
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -e -f sql/05_dml_transactions.sql
+================================================================
+SET search_path TO service_center, public;
+SET
+
+
+BEGIN;
+INSERT INTO orders (device_id, employee_id, accepted_date, planned_date, status)
+VALUES (1, 2, '2026-12-14', '2026-12-18', 'принят')
+RETURNING order_id \gset
+INSERT 0 1
+
+INSERT INTO order_items (order_id, service_id, quantity, price_at_sale)
+VALUES (:order_id, 1, 1, 500.00), (:order_id, 4, 2, 1200.00);
+INSERT 0 2
+COMMIT;
+COMMIT
+
+UPDATE orders
+SET status = 'завершён', completed_date = '2026-12-15'
+WHERE order_id = :order_id;
+UPDATE 1
+
+DELETE FROM order_items WHERE order_id = :order_id;
+DELETE 2
+DELETE FROM orders WHERE order_id = :order_id;
+DELETE 1
+
+BEGIN;
+BEGIN
+UPDATE services SET price = 99999.00 WHERE service_id = 1;
+UPDATE 1
+ROLLBACK;
+ROLLBACK
+
+SELECT price FROM services WHERE service_id = 1;
+ price  
+--------
+ 500.00
+(1 row)
