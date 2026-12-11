@@ -72,14 +72,13 @@ text
 
 ## Порядок развёртывания
 
-```bash
+
 # 1. База данных — в служебной базе postgres, вне транзакции
 psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f sql/01_create_database.sql
 
-# 2. Схема, таблицы, ограничения
+
 psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/02_schema.sql
 
-# 3. Основной набор данных
 psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/03_seed.sql
 Запросы и транзакции
 bash
@@ -105,15 +104,12 @@ makhmudova_operator (LOGIN)	CONNECT, USAGE схемы, SELECT всех табл�
 makhmudova_observer (LOGIN)	CONNECT, USAGE схемы, SELECT всех таблиц; без изменений
 Обе роли: NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT, не владеют объектами. Права PUBLIC сняты.
 
-Назначение паролей (интерактивно, не в SQL-файлах):
 
-bash
 psql -h localhost -U postgres -d service_center_Makhmudova
 \password makhmudova_operator
 \password makhmudova_observer
-Проверка прав:
 
-bash
+
 psql -h localhost -U makhmudova_operator -d service_center_Makhmudova -e -f tests/02_roles_check.sql
 psql -h localhost -U makhmudova_observer -d service_center_Makhmudova -e -f tests/02_roles_check.sql
 Резервное копирование и восстановление
@@ -126,19 +122,3 @@ pg_restore -h localhost -U postgres -d service_center_Makhmudova_restore --exit-
 psql -h localhost -U postgres -d service_center_Makhmudova         -f tests/03_restore_check.sql > orig.txt
 psql -h localhost -U postgres -d service_center_Makhmudova_restore -f tests/03_restore_check.sql > restored.txt
 diff orig.txt restored.txt
-При восстановлении на другом экземпляре, где ролей ещё нет:
-
-bash
-pg_restore -h <хост> -U postgres -d <новая_база> --no-owner --no-privileges backup/database.dump
-# затем sql/08_roles.sql (при другом имени базы — заменить в REVOKE/GRANT ... ON DATABASE)
-Результаты
-Все критерии A01–A12 пройдены, техническая часть A13 подтверждена полным прогоном на чистой базе — см. evidence/acceptance.md.
-
-text
-
-**Что делать?**
-1. Скопируйте этот текст.
-2. Вставьте его в ваш `README.md` на GitHub.
-3. Нажмите **Commit changes**.
-
-Если вы хотите указать в самом верху не только фамилию, но и имя с отчеством (например, *Махмудова Камила ...*), просто впишите их в 4-й строке. Готово!
