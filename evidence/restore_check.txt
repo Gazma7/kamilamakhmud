@@ -1,6 +1,6 @@
 Резервное копирование и восстановление — 14.12.2026 12:00 UTC+3
 
-$ pg_dump -h localhost -U postgres -d service_center_Ivanova -Fc -f backup/database.dump
+$ pg_dump -h localhost -U postgres -d service_center_Makhmudova -Fc -f backup/database.dump
 OK, размер: 285416 байт
 
 $ pg_restore --list backup/database.dump | grep -c ';'  (объектов в оглавлении копии)
@@ -9,7 +9,7 @@ $ pg_restore --list backup/database.dump | grep -c ';'  (объектов в о�
 $ psql -h localhost -U postgres -d postgres -c "CREATE DATABASE service_center_Ivanova_restore WITH TEMPLATE = template0 ENCODING = 'UTF8'"
 CREATE DATABASE
 
-$ pg_restore -h localhost -U postgres -d service_center_Ivanova_restore --exit-on-error backup/database.dump
+$ pg_restore -h localhost -U postgres -d service_center_Makhmudova_restore --exit-on-error backup/database.dump
 pg_restore: завершено без ошибок (код 0)
 
 === Сверка (tests/03_restore_check.sql) в восстановленной базе service_center_Makhmudova_restore ===
