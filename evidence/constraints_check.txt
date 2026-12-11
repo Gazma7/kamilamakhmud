@@ -1,0 +1,7 @@
+service_center=# INSERT INTO devices (client_id, kind, model, serial_no) VALUES (9999, 'Ноутбук', 'Тест', 'SN-ERR');
+ERROR:  insert or update on table "devices" violates foreign key constraint "devices_client_id_fkey"
+DETAIL:  Key (client_id)=(9999) is not present in table "clients".
+
+service_center=# UPDATE services SET price = -500 WHERE service_id = 1;
+ERROR:  new row for relation "services" violates check constraint "chk_services_price"
+DETAIL:  Failing row contains (1, Диагностика, -500.00, t).
