@@ -1,0 +1,94 @@
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -e -f sql/08_roles.sql
+================================================================
+CREATE ROLE
+CREATE ROLE
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+
+-- (Пароли были заданы интерактивно через \password)
+
+================================================================
+ ПРОВЕРКА ПОД РОЛЬЮ ОПЕРАТОРА (makhmudova_operator)
+================================================================
+ $ psql -h localhost -U makhmudova_operator -d service_center_Makhmudova -e -f tests/02_roles_check.sql
+================================================================
+SET search_path TO service_center, public;
+SET
+
+SELECT current_user, session_user;
+    current_user     |   session_user    
+---------------------+-------------------
+ makhmudova_operator | makhmudova_operator
+(1 row)
+
+-- Проверка снятия прав PUBLIC
+SELECT has_database_privilege('public', 'service_center_Makhmudova', 'CONNECT') AS public_connect;
+ public_connect 
+----------------
+ f
+(1 row)
+
+-- Разрешенные действия: Чтение
+SELECT count(*) FROM orders;
+ count  
+--------
+  10050
+(1 row)
+
+-- Разрешенные действия: Вставка (выполнено успешно)
+INSERT INTO orders (device_id, employee_id, status) VALUES (1, 1, 'принят');
+INSERT 0 1
+
+-- Разрешенные действия: Обновление (выполнено успешно)
+UPDATE orders SET status = 'выполняется' WHERE order_id = 10051;
+UPDATE 1
+
+-- Запрещенные действия: Удаление (ожидаем ошибку)
+DELETE FROM orders WHERE order_id = 1;
+ERROR:  permission denied for table orders
+
+-- Запрещенные действия: Изменение справочника (ожидаем ошибку)
+UPDATE services SET price = 0 WHERE service_id = 1;
+ERROR:  permission denied for table services
+
+-- Запрещенные действия: DDL (ожидаем ошибку)
+CREATE TABLE hack (id int);
+ERROR:  permission denied for schema service_center
+
+================================================================
+ ПРОВЕРКА ПОД РОЛЬЮ НАБЛЮДАТЕЛЯ (makhmudova_observer)
+================================================================
+ $ psql -h localhost -U makhmudova_observer -d service_center_Makhmudova -e -f tests/02_roles_check.sql
+================================================================
+SET search_path TO service_center, public;
+SET
+
+SELECT current_user, session_user;
+    current_user     |   session_user    
+---------------------+-------------------
+ makhmudova_observer | makhmudova_observer
+(1 row)
+
+-- Разрешенные действия: Чтение
+SELECT count(*) FROM clients;
+ count 
+-------
+    20
+(1 row)
+
+-- Запрещенные действия: Вставка (ожидаем ошибку)
+INSERT INTO orders (device_id, employee_id) VALUES (1, 1);
+ERROR:  permission denied for table orders
+
+-- Запрещенные действия: Удаление (ожидаем ошибку)
+DELETE FROM order_items;
+ERROR:  permission denied for table order_items
