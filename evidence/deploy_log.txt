@@ -1,14 +1,72 @@
-$ psql -f sql/01_create_database.sql
-CREATE DATABASE
-$ psql -d service_center_Makhmudova -f sql/02_schema.sql
-CREATE SCHEMA
-CREATE TABLE
-CREATE TABLE
+Журнал развёртывания УП 11.01 (Махмудова) — 14.12.2026 12:00 UTC+3
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
 
-$ psql -d service_center_Makhmudova -f sql/03_seed.sql
+================================================================
+ $ psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f sql/01_create_database.sql
+================================================================
+CREATE DATABASE
+
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/02_schema.sql
+================================================================
+CREATE SCHEMA
+SET
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+SET
+
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/03_seed.sql
+================================================================
+SET
 INSERT 0 20
 INSERT 0 30
 INSERT 0 5
 INSERT 0 10
 INSERT 0 50
 INSERT 0 100
+
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/06_benchmark_data.sql
+================================================================
+SET
+INSERT 0 2000
+INSERT 0 3000
+INSERT 0 10000
+INSERT 0 20000
+ANALYZE
+
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/07_indexes.sql
+================================================================
+SET
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ANALYZE
+
+================================================================
+ $ psql -h localhost -U postgres -d service_center_Makhmudova -v ON_ERROR_STOP=1 -f sql/08_roles.sql
+================================================================
+CREATE ROLE
+CREATE ROLE
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
